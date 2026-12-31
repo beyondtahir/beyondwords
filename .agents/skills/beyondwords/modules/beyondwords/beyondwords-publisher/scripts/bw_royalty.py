@@ -35,6 +35,10 @@ def cost_of_print(pages):
 
 
 def print_quote(list_price, pages):
+    if type(list_price) not in (int, float) or not math.isfinite(list_price) or list_price <= 0:
+        raise ValueError("list price must be a finite positive number")
+    if type(pages) is not int or pages < 1:
+        raise ValueError("pages must be a positive integer")
     rate = 0.50 if list_price < CLIFF else 0.60
     cost = cost_of_print(pages)
     return {"list": list_price, "pages": pages, "rate": rate,
@@ -68,6 +72,9 @@ def ebook_quote(list_price, size_mb, print_price=None):
             notes.append(f"${list_price:.2f} is below the ${EBOOK_70_MIN:.2f} minimum — only the 35% option exists at this price")
         else:
             notes.append(f"${list_price:.2f} is above the ${EBOOK_70_MAX:.2f} ceiling — only the 35% option exists at this price")
+    if print_price is not None and (type(print_price) not in (int, float)
+            or not math.isfinite(print_price) or print_price <= 0):
+        return {"ok": False, "error": "print price must be a finite positive number", "winningTier": None}
     if print_price is not None and list_price > 0.8 * float(print_price):
         notes.append(f"70% eligibility also requires the ebook to be ≥20% below the print list price "
                      f"(print ${float(print_price):.2f} → ebook must be ≤ ${0.8 * float(print_price):.2f})")
@@ -97,11 +104,22 @@ def main():
         raise SystemExit(__doc__)
 
     def opt(flag, default=None):
-        return argv[argv.index(flag) + 1] if flag in argv else default
+        if flag not in argv:
+            return default
+        i = argv.index(flag)
+        if i + 1 >= len(argv):
+            raise SystemExit(f"{flag} requires a value")
+        return argv[i + 1]
+
+    def required(flag):
+        value = opt(flag)
+        if value is None:
+            raise SystemExit(f"{flag} is required")
+        return value
 
     if argv[0] == "print":
-        pages = int(opt("--pages"))
-        quote = print_quote(float(opt("--list")), pages)
+        pages = int(required("--pages"))
+        quote = print_quote(float(required("--list")), pages)
         below, above = print_quote(8.99, pages), print_quote(9.99, pages)
         out = envelope({"mode": "print", "quote": quote,
                         "cliff": {"at899": below, "at999": above,
@@ -111,7 +129,7 @@ def main():
                                       f"{above['royalty'] - below['royalty']:.2f} more per copy")})
     elif argv[0] == "ebook":
         pp = opt("--printPrice")
-        out = envelope({"mode": "ebook", **ebook_quote(float(opt("--list")), float(opt("--sizeMB", 1.0)),
+        out = envelope({"mode": "ebook", **ebook_quote(float(required("--list")), float(opt("--sizeMB", 1.0)),
                                                        print_price=float(pp) if pp else None)})
     else:
         raise SystemExit(f'unknown command "{argv[0]}" — print|ebook')

@@ -17,6 +17,7 @@ Commands (JSON envelope out):
   trims                            common trim presets
 """
 import json
+import math
 import sys
 
 TOOL = "bw_cover_geo"
@@ -42,6 +43,12 @@ def envelope(payload):
 
 
 def wrap_spec(pages, paper, trim_w, trim_h):
+    if type(pages) is not int or pages < 1:
+        raise ValueError("pages must be a positive integer")
+    if any(type(x) not in (int, float) or not math.isfinite(x) or x <= 0 for x in (trim_w, trim_h)):
+        raise ValueError("trim dimensions must be finite positive numbers")
+    if isinstance(paper, str):
+        paper = paper.strip().lower()
     if paper not in THICKNESS:
         raise SystemExit(f"unknown paper {paper!r} — white|cream|color-standard|color-premium")
     spine = pages * THICKNESS[paper]
@@ -69,11 +76,20 @@ def main():
         raise SystemExit(__doc__)
 
     def opt(flag, default=None):
-        return argv[argv.index(flag) + 1] if flag in argv else default
+        if flag not in argv:
+            return default
+        i = argv.index(flag)
+        if i + 1 >= len(argv):
+            raise SystemExit(f"{flag} requires a value")
+        return argv[i + 1]
 
     if argv[0] == "wrap":
-        tw, th = (opt("--trim", "6x9").lower().split("x") + ["9"])[:2]
-        out = wrap_spec(int(opt("--pages")), opt("--paper", "white"), float(tw), float(th))
+        parts = opt("--trim", "6x9").lower().replace(" ", "").split("x")
+        if len(parts) != 2 or not all(parts):
+            raise SystemExit('--trim must look like 6x9')
+        if opt("--pages") is None:
+            raise SystemExit("--pages is required")
+        out = wrap_spec(int(opt("--pages")), opt("--paper", "white"), float(parts[0]), float(parts[1]))
     elif argv[0] == "ebook-cover":
         out = envelope(dict(EBOOK_SPEC))
     elif argv[0] == "trims":
