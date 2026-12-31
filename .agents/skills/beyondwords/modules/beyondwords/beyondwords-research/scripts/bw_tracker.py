@@ -12,6 +12,7 @@ Commands (JSON envelope out):
   export [--db ...]                            watchlist: latest row per ASIN
 """
 import json
+import math
 import sqlite3
 import sys
 import time
@@ -51,7 +52,25 @@ def connect(path):
     return db
 
 
+def _validate_snapshot(asin, data):
+    if not isinstance(asin, str) or not asin.strip():
+        raise ValueError("ASIN must be a non-empty string")
+    if not isinstance(data, dict):
+        raise ValueError("snapshot must be a JSON object")
+    for field in ("bsr", "reviews"):
+        v = data.get(field)
+        if v is not None and (type(v) is not int or v < 0):
+            raise ValueError(f"{field} must be a nonnegative integer")
+    price = data.get("price")
+    if price is not None and (type(price) not in (int, float) or not math.isfinite(price) or price < 0):
+        raise ValueError("price must be a finite nonnegative number")
+    if data.get("title") is not None and not isinstance(data["title"], str):
+        raise ValueError("title must be a string")
+
+
 def insert_snapshot(path, asin, data):
+    _validate_snapshot(asin, data)
+    asin = asin.strip()
     db = connect(path)
     db.execute("INSERT INTO snapshots (ts, day, asin, title, bsr, price, reviews) VALUES (?,?,?,?,?,?,?)",
                (time.time(), time.strftime("%Y-%m-%d"), asin,
@@ -87,7 +106,7 @@ def trend_report(path, only_asin=None):
             "latest": {"day": time.strftime("%Y-%m-%d", time.localtime(last["ts"])),
                        "bsr": last["bsr"], "price": last["price"], "reviews": last["reviews"]},
         }
-        if len(pts) > 1 and first["bsr"] and last["bsr"]:
+        if len(pts) > 1 and first["bsr"] is not None and last["bsr"] is not None:
             change = last["bsr"] - first["bsr"]
             row["bsrChange"] = change
             row["trend"] = "climbing" if change < 0 else ("slipping" if change > 0 else "flat")
@@ -99,10 +118,9 @@ def trend_report(path, only_asin=None):
 def watchlist(path):
     db = connect(path)
     rows = db.execute(
-        """SELECT s.asin, s.title, s.bsr, s.price, s.reviews, s.day FROM snapshots s
-           JOIN (SELECT asin, MAX(ts) m FROM snapshots GROUP BY asin) t
-             ON t.asin = s.asin AND t.m = s.ts
-           ORDER BY s.bsr IS NULL, s.bsr ASC""").fetchall()
+        """SELECT asin, title, bsr, price, reviews, day FROM snapshots
+           WHERE id IN (SELECT MAX(id) FROM snapshots GROUP BY asin)
+           ORDER BY bsr IS NULL, bsr ASC""").fetchall()
     db.close()
     return envelope({"watchlist": [
         {"asin": a, "title": t, "latestBsr": b, "latestPrice": p, "latestReviews": r, "asOf": d}
@@ -126,13 +144,22 @@ def main():
         raise SystemExit(__doc__)
 
     def opt(flag, default=None):
-        return argv[argv.index(flag) + 1] if flag in argv else default
+        if flag not in argv:
+            return default
+        i = argv.index(flag)
+        if i + 1 >= len(argv):
+            raise SystemExit(f"{flag} requires a value")
+        return argv[i + 1]
 
     path = opt("--db", "tracker.db")
     cmd = argv[0]
     if cmd == "add":
+        if len(argv) < 2:
+            raise SystemExit("add requires an ASIN")
         out = live_add(path, argv[1])
     elif cmd == "add-snapshot":
+        if len(argv) < 3:
+            raise SystemExit("add-snapshot requires an ASIN and a JSON object")
         out = insert_snapshot(path, argv[1], json.loads(argv[2]))
     elif cmd == "report":
         out = trend_report(path, opt("--asin"))

@@ -26,13 +26,17 @@ def midpoint(values):
 
 def score_niche(niche: str, competitors: list) -> dict:
     """Describe supplied observations; rank thresholds cannot establish demand."""
+    if not isinstance(niche, str) or not niche.strip():
+        raise ValueError("niche must be a non-empty string")
+    if not isinstance(competitors, list):
+        raise ValueError("competitors must be a list")
     unique = {}
     missing = []
     for row in competitors:
-        if not isinstance(row, dict) or not row.get("asin"):
+        if not isinstance(row, dict) or not isinstance(row.get("asin"), str) or not row["asin"].strip():
             missing.append("competitor ASIN")
             continue
-        key = (row["asin"], row.get("marketplace"), row.get("format"))
+        key = (row["asin"].strip(), str(row.get("marketplace") or ""), str(row.get("format") or ""))
         unique.setdefault(key, row)
     rows = list(unique.values())
     return envelope({
