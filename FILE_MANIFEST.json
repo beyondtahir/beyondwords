@@ -133,8 +133,8 @@
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-publisher/scripts/bw_cover_geo.py",
-      "sha256": "dd9d91673492e5f608404663b027207ac20a3528a9445f28e427a70647651d82",
-      "bytes": 3396
+      "sha256": "3af366d3a85b811a2276bd60afff4bbec3ade2c72ebe74e2c52aea4da78077d8",
+      "bytes": 4093
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-publisher/scripts/bw_covers.py",
@@ -148,8 +148,8 @@
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-publisher/scripts/bw_royalty.py",
-      "sha256": "74cc64a81a67461db850e8ccdbe77469a58243b676ad40dae088eaa540935a91",
-      "bytes": 5808
+      "sha256": "2d1075bc751ff6214d0d76b34816b7d19f9a936fd47156eab5944620429ee364",
+      "bytes": 6625
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-research/MODULE.md",
@@ -173,8 +173,8 @@
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-research/scripts/bw_niche.py",
-      "sha256": "2c6d6370a766fda14807af35e01c9939fc6b6ba3c14be3af5578b34608c529a2",
-      "bytes": 2104
+      "sha256": "630d763e59693c7311676ecdf78610984bd0c01506922a67b918076424f9acb7",
+      "bytes": 2392
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-research/scripts/bw_sales.py",
@@ -183,8 +183,8 @@
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-research/scripts/bw_tracker.py",
-      "sha256": "1bbac89d2b32f959dfc77c90ce5b7467f4338ff0d5f59cf8810b55e2304753ea",
-      "bytes": 5063
+      "sha256": "7c5206037dfb30d9e232a82e0f6ca066098f68b612482f73d99199d3a9db8609",
+      "bytes": 6179
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-validator/MODULE.md",
@@ -213,13 +213,13 @@
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-validator/scripts/bw_cover_geo.py",
-      "sha256": "dd9d91673492e5f608404663b027207ac20a3528a9445f28e427a70647651d82",
-      "bytes": 3396
+      "sha256": "3af366d3a85b811a2276bd60afff4bbec3ade2c72ebe74e2c52aea4da78077d8",
+      "bytes": 4093
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-validator/scripts/bw_lint.py",
-      "sha256": "a85db3bd7ccec31f1485c2f738675256148ee3d7b96145221104c35f55ebe83d",
-      "bytes": 8894
+      "sha256": "7fc8bf28e5bfe6fdb8ced901d736dc4d13de1b0e1dd40d69d8acc7954c307f91",
+      "bytes": 9214
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-validator/scripts/bw_score.py",
@@ -273,13 +273,13 @@
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/beyondwords-writer/scripts/bw_lint.py",
-      "sha256": "a85db3bd7ccec31f1485c2f738675256148ee3d7b96145221104c35f55ebe83d",
-      "bytes": 8894
+      "sha256": "7fc8bf28e5bfe6fdb8ced901d736dc4d13de1b0e1dd40d69d8acc7954c307f91",
+      "bytes": 9214
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/bw_io.py",
-      "sha256": "aa85196b34bed5d478dc806128323958546e4b72b73e1c6b574d4ab1d04faae9",
-      "bytes": 629
+      "sha256": "ae9095538e58fdde746022d5dd7be60156e35b7eb9120d7bbe62da4fdbed16b7",
+      "bytes": 1038
     },
     {
       "path": ".agents/skills/beyondwords/modules/beyondwords/chatgpt-gpt-instructions.md",
