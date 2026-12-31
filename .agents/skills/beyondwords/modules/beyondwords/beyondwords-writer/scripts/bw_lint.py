@@ -53,7 +53,7 @@ def envelope(payload):
 
 
 def tokenize(text):
-    return re.findall(r"[A-Za-z']+", text.lower())
+    return re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?", text.lower(), flags=re.UNICODE)
 
 
 def sentence_split(text):
@@ -113,7 +113,11 @@ def lint_one(name, text):
         fixes.append(f"[{name}] swap most em-dashes for commas, colons, or periods")
 
     low = text.lower()
-    hits = [p for p in STOCK_PHRASES if p in low]
+    hits = []
+    for phrase in sorted(STOCK_PHRASES, key=len, reverse=True):
+        if re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", low):
+            if not any(phrase in longer for longer in hits):
+                hits.append(phrase)
     if hits:
         issues.append(f"stock phrases: {', '.join(hits[:8])}{' …' if len(hits) > 8 else ''}")
         for p in hits[:5]:
@@ -128,17 +132,17 @@ def lint_one(name, text):
         issues.append(f"flat sentence rhythm (variation CV {cv} < 0.45)")
         fixes.append(f"[{name}] alternate short punches with longer sentences; vary paragraph shapes")
 
-    passive_share = len(PASSIVE.findall(text)) / max(len(sents), 1)
+    passive_share = sum(1 for s in sents if PASSIVE.search(s)) / max(len(sents), 1)
     passive_bad = passive_share > 0.25
     if passive_bad:
         issues.append(f"passive voice ≈{passive_share:.0%} of sentences (>25%)")
         fixes.append(f"[{name}] recast passive sentences with an active subject")
 
     ease = flesch(text)
-    dialogue = round(len(SPEECH.findall(text)) / max(len(sents), 1), 3)
+    dialogue = round(sum(1 for s in sents if SPEECH.search(s)) / max(len(sents), 1), 3)
 
     return {
-        "chapter": name, "wordCount": wc,
+        "chapter": name, "wordCount": len(words),
         "emDashPer1000": round(dash_rate, 1),
         "stockPhrases": hits,
         "sentenceVariationCV": cv,
@@ -219,7 +223,7 @@ def main():
     if os.path.isdir(target):
         text = "\n\n".join(
             f"# {os.path.splitext(f)[0]}\n\n" + open(os.path.join(target, f), encoding="utf-8").read()
-            for f in sorted(os.listdir(target)) if f.endswith((".md", ".txt")))
+            for f in sorted(os.listdir(target)) if f.lower().endswith((".md", ".txt")) and os.path.isfile(os.path.join(target, f)))
     else:
         text = open(target, encoding="utf-8").read()
     json.dump(lint(text), sys.stdout, indent=2, ensure_ascii=False)
